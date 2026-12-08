@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dota AI Coach</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+ --bg:#090910;--panel:#141420;--panel2:#1b1929;
+ --purple:#9865ff;--pink:#d16cff;--red:#ff5579;
+ --muted:#9291a5;--border:#29263a;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:#fff;
+ font-family:Inter,Arial,sans-serif;
+ padding:25px 17px 45px;
+ background-image:radial-gradient(ellipse at 50% 0%,#30204c 0%,transparent 42%);
+}
+.container{max-width:620px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}
+.logo{font-size:19px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--purple)}
+.status{font-size:11px;color:#bda4ff;background:#241b37;padding:8px 11px;border-radius:20px}
+.hero{margin-bottom:25px}
+.tag{color:var(--pink);font-size:11px;letter-spacing:2px;font-weight:bold}
+h1{font-size:34px;line-height:1.13;margin:12px 0}
+h1 span{color:var(--purple)}
+.subtitle{color:var(--muted);font-size:14px;line-height:1.6}
+.card{
+ background:linear-gradient(145deg,#191827,#11111b);
+ border:1px solid var(--border);border-radius:19px;
+ padding:19px;margin:15px 0;
+ box-shadow:0 12px 35px #0003;
+}
+.card-title{font-size:16px;font-weight:750;margin:0 0 7px}
+.desc{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 15px}
+input{
+ width:100%;padding:15px;background:#0c0c14;
+ border:1px solid #343047;border-radius:11px;
+ color:white;font-size:14px;outline:none;margin:7px 0 12px;
+}
+input:focus{border-color:var(--purple)}
+button{
+ width:100%;padding:15px;border:0;border-radius:11px;
+ color:white;font-size:14px;font-weight:800;
+ background:linear-gradient(100deg,#7545d9,#b15bea);
+ cursor:pointer;
+}
+button:active{transform:scale(.99)}
+.secondary{background:#242135;border:1px solid #39334e}
+.profile{display:flex;align-items:center;gap:14px}
+.avatar{
+ width:53px;height:53px;border-radius:15px;
+ display:grid;place-items:center;font-size:23px;
+ background:linear-gradient(135deg,#7145bd,#d35caa);
+}
+.muted{color:var(--muted);font-size:12px}
+.profile-name{font-size:17px;font-weight:800;margin-bottom:5px}
+.section{font-size:18px;font-weight:800;margin:28px 2px 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat{
+ background:#171622;border:1px solid var(--border);
+ border-radius:15px;padding:15px;
+}
+.stat-label{font-size:11px;color:var(--muted)}
+.stat-value{font-size:24px;font-weight:850;margin-top:8px}
+.purple{color:#b18aff}
+.red{color:#ff718c}
+.chart{height:100px;display:flex;align-items:end;gap:8px;padding:10px 0}
+.bar{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(#b46bff,#663bc1)}
+.bar:nth-child(2n){opacity:.6}
+.bar:nth-child(3n){background:linear-gradient(#ff759b,#a33e73)}
+.tip{border-left:3px solid var(--purple);padding:11px 13px;background:#201b2d;border-radius:0 10px 10px 0;margin-top:12px;font-size:13px;line-height:1.5}
+.footer{text-align:center;color:#666477;font-size:11px;margin-top:30px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="top">
+ <div class="logo">DOTA <span>AI COACH</span></div>
+ <div class="status">● AI COACH</div>
+</div>
+
+<div class="hero">
+ <div class="tag">YOUR PERSONAL DOTA 2 ANALYST</div>
+ <h1>Играй умнее.<br><span>Побеждай чаще.</span></h1>
+ <div class="subtitle">Глубокий анализ твоих матчей и персональные рекомендации для роста твоего уровня игры.</div>
+</div>
+
+<div class="card">
+ <div class="profile">
+  <div class="avatar">♛</div>
+  <div>
+   <div class="profile-name">Твой профиль</div>
+   <div class="muted" id="profileStatus">Steam ID ещё не добавлен</div>
+  </div>
+ </div>
+ <div style="margin-top:19px">
+  <div class="muted">STEAM ID</div>
+  <input id="steam" placeholder="Введи свой Steam ID">
+  <button onclick="saveSteam()">СОХРАНИТЬ ПРОФИЛЬ</button>
+ </div>
+</div>
+
+<div class="section">Анализ матча</div>
+<div class="card">
+ <div class="card-title">Новый разбор</div>
+ <div class="desc">Вставь Match ID, чтобы начать анализ своей игры.</div>
+ <input id="match" inputmode="numeric" placeholder="Например: 8123456789">
+ <button onclick="analyze()">ЗАПУСТИТЬ АНАЛИЗ →</button>
+ <div class="muted" style="margin-top:12px">Анализируем только твоего игрока.</div>
+</div>
+
+<div id="result" class="card hidden">
+ <div class="card-title">Матч добавлен</div>
+ <p class="desc" id="matchText"></p>
+ <div class="tip">Это демонстрационный интерфейс. Настоящий анализ появится после подключения игровых данных и обработки реплея.</div>
+</div>
+
+<div class="section">Панель аналитики</div>
+<div class="stats">
+ <div class="stat"><div class="stat-label">СРЕДНИЙ KDA</div><div class="stat-value purple">—</div></div>
+ <div class="stat"><div class="stat-label">ПОБЕДЫ</div><div class="stat-value">—</div></div>
+ <div class="stat"><div class="stat-label">ФАРМ / МИН</div><div class="stat-value">—</div></div>
+ <div class="stat"><div class="stat-label">ЭФФЕКТИВНОСТЬ</div><div class="stat-value red">—</div></div>
+</div>
+
+<div class="section">Твой прогресс</div>
+<div class="card">
+ <div class="card-title">График эффективности</div>
+ <div class="desc">Здесь будет отображаться изменение твоей игры.</div>
+ <div class="chart">
+  <div class="bar" style="height:35%"></div>
+  <div class="bar" style="height:48%"></div>
+  <div class="bar" style="height:42%"></div>
+  <div class="bar" style="height:68%"></div>
+  <div class="bar" style="height:58%"></div>
+  <div class="bar" style="height:82%"></div>
+  <div class="bar" style="height:73%"></div>
+  <div class="bar" style="height:95%"></div>
+ </div>
+ <div class="muted">Демонстрационный график — реальные данные пока не подключены.</div>
+</div>
+
+<div class="section">Что будет анализировать AI</div>
+<div class="card">
+ <div class="tip">⚔️ Лайнинг — ошибки и решения на линии.</div>
+ <div class="tip">💰 Фарм — эффективность золота и опыта.</div>
+ <div class="tip">🎯 Позиционирование — выбор позиции в драках.</div>
+ <div class="tip">💀 Смерти — причины и способы их избежать.</div>
+ <div class="tip">🧠 Рекомендации — конкретные советы для следующих матчей.</div>
+</div>
+
+<div class="footer">DOTA AI COACH · YOUR PERSONAL PERFORMANCE SYSTEM</div>
+</div>
+
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+function saveSteam(){
+ const id=document.getElementById('steam').value.trim();
+ if(!id){alert('Введи Steam ID');return;}
+ localStorage.setItem('dotaSteamID',id);
+ document.getElementById('profileStatus').textContent='Steam ID сохранён';
+}
+function analyze(){
+ const id=document.getElementById('match').value.trim();
+ if(!/^\d+$/.test(id)){alert('Введи корректный Match ID');return;}
+ document.getElementById('result').classList.remove('hidden');
+ document.getElementById('matchText').textContent='Match ID: '+id;
+}
+const old=localStorage.getItem('dotaSteamID');
+if(old){
+ document.getElementById('steam').value=old;
+ document.getElementById('profileStatus').textContent='Steam ID сохранён';
+}
+</script>
+</body>
+</html>
